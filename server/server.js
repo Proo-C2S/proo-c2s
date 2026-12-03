@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = 5500;
-const PUBLIC_DIR = __dirname;
-const DB_FILE = path.join(PUBLIC_DIR, 'database.json');
+const PUBLIC_DIR = path.join(__dirname, '..');
+const DB_FILE = path.join(__dirname, 'database.json');
 
 // Ensure database.json exists
 function getDatabase() {
