@@ -33,16 +33,17 @@ service cloud.firestore {
         allow create: if request.resource.data.idx is int 
                       && request.resource.data.data is string 
                       && request.resource.data.data.size() <= 450000;
-        allow read: if true;
+        allow read, update, delete: if request.auth != null;
       }
 
-      // Read is allowed for dashboard operations
-      allow read: if true;
+      // Only authenticated admins can read or delete candidate records
+      allow read, delete: if request.auth != null;
 
-      // Only allow status, notes, or fileUrl modification; block unauthorized deletions
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'fileUrl', 'fileData'])
-                    || request.auth != null;
-      allow delete: if request.auth != null;
+      // Public upload flow may only attach fileUrl once; all other updates require admin auth
+      allow update: if request.auth != null
+                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fileUrl'])
+                        && (!('fileUrl' in resource.data) || resource.data.fileUrl == null)
+                        && isSafeOptionalString(request.resource.data.fileUrl, 1000));
     }
 
     // 2. DEVIS SIMULATEUR RH COLLECTION (Client Quotes)
@@ -55,10 +56,7 @@ service cloud.firestore {
                     && isSafeOptionalString(request.resource.data.message, 5000)
                     && isSafeOptionalString(request.resource.data.effectif, 100);
 
-      allow read: if true;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes'])
-                    || request.auth != null;
-      allow delete: if request.auth != null;
+      allow read, update, delete: if request.auth != null;
     }
 
     // 3. MESSAGES DIRECTION & CONTACT COLLECTION
@@ -71,16 +69,13 @@ service cloud.firestore {
                     && isSafeOptionalString(request.resource.data.company, 150)
                     && isSafeOptionalString(request.resource.data.subject, 200);
 
-      allow read: if true;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-                    || request.auth != null;
-      allow delete: if request.auth != null;
+      allow read, update, delete: if request.auth != null;
     }
 
     // 4. ANALYTICS & VISIT COUNTER (Live Dashboard Tracking)
     match /proc2s_analytics/{docId} {
-      // Allow reading analytics for dashboard and writing increments to site_stats
-      allow read: if true;
+      // Only authenticated admins read dashboard stats; public visits increment site_stats
+      allow read: if request.auth != null;
       allow write: if docId == 'site_stats';
     }
 

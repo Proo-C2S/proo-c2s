@@ -150,6 +150,32 @@
             box-shadow: 0 0 0 4px rgba(4, 120, 87, 0.15);
         }
 
+        .login-input.login-email {
+            letter-spacing: normal;
+            text-align: left;
+            font-size: 14.5px;
+            padding: 14px 16px;
+        }
+
+        .login-input.login-pass {
+            text-align: left;
+            font-size: 14.5px;
+            padding: 14px 16px;
+        }
+
+        .login-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            text-align: left;
+            line-height: 1.5;
+        }
+
         .btn-login {
             width: 100%;
             padding: 16px;
@@ -1333,8 +1359,13 @@
             <p>Accès sécurisé à la base de données des candidatures, simulateur RH et messages officiels de <strong>PRO C2S Maroc</strong>.</p>
             
             <div class="login-input-wrap">
-                <input type="password" id="passInput" class="login-input" placeholder="••••••••" autofocus autocomplete="current-password">
+                <input type="email" id="emailInput" class="login-input login-email" placeholder="Email administrateur (ex: admin@proc2s.ma)" autofocus autocomplete="username">
             </div>
+            <div class="login-input-wrap">
+                <input type="password" id="passInput" class="login-input login-pass" placeholder="Mot de passe" autocomplete="current-password">
+            </div>
+
+            <div id="loginError" class="login-error" role="alert" style="display:none;"></div>
 
             <button type="button" class="btn-login" id="loginBtn">
                 <i class="fa-solid fa-lock-open"></i> Ouvrir le Tableau de Bord
@@ -1342,7 +1373,7 @@
 
             <div>
                 <span class="security-badge-pill">
-                    <i class="fa-solid fa-shield-check"></i> Chiffrement SHA-256 • Firebase Cloud Protégé
+                    <i class="fa-solid fa-shield-check"></i> Firebase Authentication • Données Protégées
                 </span>
             </div>
         </div>
@@ -1655,6 +1686,7 @@
 
     <!-- Google Firebase Cloud Database SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
@@ -1720,12 +1752,10 @@
             }
         };
 
-        const AUTH_KEY = 'proc2s_admin_auth';
-        const DEFAULT_HASH = '1cabc99218c2b7d984658c8a55112309197339214532ab671e4bd4031b921af5';
         let currentTab = 'candidats';
 
         // ==========================================
-        // GOOGLE FIREBASE CLOUD DATABASE ENGINE
+        // GOOGLE FIREBASE CLOUD DATABASE & AUTH ENGINE
         // ==========================================
         const firebaseConfig = {
             apiKey: (typeof atob === 'function') ? atob('QUl6YVN5QWxHYzUyWWhpVTl0OC1uREI4ZlRaV3dqNkVSS3NObDRn') : '',
@@ -1737,17 +1767,36 @@
             measurementId: "G-599077BZD9"
         };
 
+        let fbAuth = null;
         let fbDb = null;
         let fbStorage = null;
+        let firestoreUnsubs = [];
+
         try {
             if (typeof firebase !== 'undefined') {
                 if (!firebase.apps.length) {
                     firebase.initializeApp(firebaseConfig);
                 }
+                fbAuth = firebase.auth();
                 fbDb = firebase.firestore();
                 fbStorage = firebase.storage();
+            }
+        } catch(e) {
+            console.warn('Firebase init:', e);
+        }
 
-                // 1. Candidatures Real-time listener
+        function stopFirestoreListeners() {
+            firestoreUnsubs.forEach(function(unsub) {
+                try { if (typeof unsub === 'function') unsub(); } catch(e) {}
+            });
+            firestoreUnsubs = [];
+        }
+
+        function startFirestoreListeners() {
+            if (!fbDb || firestoreUnsubs.length > 0) return;
+
+            // 1. Candidatures Real-time listener
+            firestoreUnsubs.push(
                 fbDb.collection('proc2s_candidatures').onSnapshot(function(snapshot) {
                     let fireList = [];
                     snapshot.forEach(function(doc) { fireList.push(doc.data()); });
@@ -1773,37 +1822,43 @@
                         localStorage.setItem('proc2s_candidatures', JSON.stringify(fireList));
                     }
 
-                    if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+                    if (fbAuth && fbAuth.currentUser) {
                         renderCandidats(document.getElementById('searchInput') ? document.getElementById('searchInput').value : '');
                         updateKPIs();
                     }
-                }, function(err) { console.warn('Firestore cands listener:', err); });
+                }, function(err) { console.warn('Firestore cands listener:', err); })
+            );
 
-                // 2. Devis Real-time listener
+            // 2. Devis Real-time listener
+            firestoreUnsubs.push(
                 fbDb.collection('proc2s_devis').onSnapshot(function(snapshot) {
                     let fireList = [];
                     snapshot.forEach(function(doc) { fireList.push(doc.data()); });
                     fireList.sort(function(a, b) { return (b.id || '').localeCompare(a.id || ''); });
                     localStorage.setItem('proc2s_devis', JSON.stringify(fireList));
-                    if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+                    if (fbAuth && fbAuth.currentUser) {
                         renderDevis(document.getElementById('searchInput') ? document.getElementById('searchInput').value : '');
                         updateKPIs();
                     }
-                }, function(err) { console.warn('Firestore devis listener:', err); });
+                }, function(err) { console.warn('Firestore devis listener:', err); })
+            );
 
-                // 3. Messages Real-time listener
+            // 3. Messages Real-time listener
+            firestoreUnsubs.push(
                 fbDb.collection('proc2s_messages').onSnapshot(function(snapshot) {
                     let fireList = [];
                     snapshot.forEach(function(doc) { fireList.push(doc.data()); });
                     fireList.sort(function(a, b) { return (b.id || '').localeCompare(a.id || ''); });
                     localStorage.setItem('proc2s_messages', JSON.stringify(fireList));
-                    if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+                    if (fbAuth && fbAuth.currentUser) {
                         renderMessages(document.getElementById('searchInput') ? document.getElementById('searchInput').value : '');
                         updateKPIs();
                     }
-                }, function(err) { console.warn('Firestore messages listener:', err); });
+                }, function(err) { console.warn('Firestore messages listener:', err); })
+            );
 
-                // 4. Analytics & Live Visit Counter listener
+            // 4. Analytics & Live Visit Counter listener
+            firestoreUnsubs.push(
                 fbDb.collection('proc2s_analytics').doc('site_stats').onSnapshot(function(doc) {
                     if (doc.exists) {
                         const data = doc.data();
@@ -1812,65 +1867,116 @@
                     }
                 }, function(err) {
                     console.warn('Analytics snapshot listener:', err);
-                });
+                })
+            );
+        }
+
+        // ==========================================
+        // FIREBASE AUTHENTICATION GATE
+        // ==========================================
+        function showLoginError(msg) {
+            const errEl = document.getElementById('loginError');
+            if (!errEl) return;
+            if (msg) {
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            } else {
+                errEl.textContent = '';
+                errEl.style.display = 'none';
             }
-        } catch(e) {
-            console.warn('Firebase init:', e);
         }
 
-        // ==========================================
-        // SHA-256 CRYPTO & AUTH
-        // ==========================================
-        async function sha256Hex(str) {
-            const enc = new TextEncoder().encode(str);
-            const buf = await crypto.subtle.digest('SHA-256', enc);
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        function checkAuth() {
-            const isAuth = sessionStorage.getItem(AUTH_KEY) === 'true';
+        function setAuthView(user) {
             const gate = document.getElementById('loginGate');
             const app = document.getElementById('dashApp');
 
-            if (isAuth) {
+            if (user) {
+                showLoginError('');
                 gate.style.display = 'none';
                 app.style.display = 'block';
+                startFirestoreListeners();
                 loadDashboardData();
             } else {
+                stopFirestoreListeners();
                 gate.style.display = 'flex';
                 app.style.display = 'none';
                 setTimeout(() => {
-                    const passInput = document.getElementById('passInput');
-                    if (passInput) passInput.focus();
+                    const emailInput = document.getElementById('emailInput');
+                    if (emailInput) emailInput.focus();
                 }, 100);
             }
         }
 
-        async function handleLogin() {
-            const val = document.getElementById('passInput').value;
-            if (!val) return;
-            const inputHash = await sha256Hex(val);
-            const savedHash = localStorage.getItem('proc2s_admin_pwd_hash') || DEFAULT_HASH;
+        function checkAuth() {
+            if (!fbAuth) {
+                showLoginError('Service Firebase Authentication indisponible. Vérifiez votre connexion Internet.');
+                setAuthView(null);
+                return;
+            }
+            fbAuth.onAuthStateChanged(function(user) {
+                setAuthView(user);
+            });
+        }
 
-            if (inputHash === savedHash) {
-                sessionStorage.setItem(AUTH_KEY, 'true');
-                checkAuth();
-            } else {
-                alert('Mot de passe administrateur incorrect.');
-                document.getElementById('passInput').value = '';
-                document.getElementById('passInput').focus();
+        async function handleLogin() {
+            const emailEl = document.getElementById('emailInput');
+            const passEl = document.getElementById('passInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const email = emailEl ? emailEl.value.trim() : '';
+            const password = passEl ? passEl.value : '';
+
+            showLoginError('');
+
+            if (!email || !password) {
+                showLoginError('Veuillez saisir votre email et votre mot de passe administrateur.');
+                return;
+            }
+            if (!fbAuth) {
+                showLoginError('Firebase Authentication non initialisé.');
+                return;
+            }
+
+            const origHtml = loginBtn ? loginBtn.innerHTML : '';
+            if (loginBtn) {
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Vérification...';
+            }
+
+            try {
+                await fbAuth.signInWithEmailAndPassword(email, password);
+                if (passEl) passEl.value = '';
+            } catch (err) {
+                const code = (err && err.code) || '';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-email') {
+                    showLoginError('Email ou mot de passe administrateur incorrect.');
+                } else if (code === 'auth/operation-not-allowed') {
+                    showLoginError('Connexion Email/Mot de passe non activée dans Firebase Console (Authentication > Sign-in method).');
+                } else if (code === 'auth/too-many-requests') {
+                    showLoginError('Trop de tentatives échouées. Veuillez patienter quelques minutes avant de réessayer.');
+                } else {
+                    showLoginError('Échec de connexion : ' + (err.message || 'erreur inconnue'));
+                }
+                if (passEl) {
+                    passEl.value = '';
+                    passEl.focus();
+                }
+            } finally {
+                if (loginBtn) {
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = origHtml;
+                }
             }
         }
 
         async function promptChangePassword() {
-            const currentPass = prompt('Entrez votre mot de passe ACTUEL :');
-            if (!currentPass) return;
-            const currentHash = await sha256Hex(currentPass);
-            const savedHash = localStorage.getItem('proc2s_admin_pwd_hash') || DEFAULT_HASH;
-            if (currentHash !== savedHash) {
-                alert('Mot de passe actuel incorrect !');
+            const user = fbAuth ? fbAuth.currentUser : null;
+            if (!user) {
+                alert('Session expirée. Veuillez vous reconnecter.');
                 return;
             }
+            const currentPass = prompt('Entrez votre mot de passe ACTUEL :');
+            if (!currentPass) return;
+
             const newPass = prompt('Entrez votre NOUVEAU mot de passe secret (min 6 caractères) :');
             if (!newPass || newPass.length < 6) {
                 alert('Le mot de passe doit comporter au moins 6 caractères !');
@@ -1881,18 +1987,42 @@
                 alert('Les mots de passe ne correspondent pas !');
                 return;
             }
-            const newHash = await sha256Hex(newPass);
-            localStorage.setItem('proc2s_admin_pwd_hash', newHash);
-            alert('Succès : Mot de passe sécurisé et mis à jour ! Notez-le bien.');
+
+            try {
+                const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPass);
+                await user.reauthenticateWithCredential(cred);
+                await user.updatePassword(newPass);
+                alert('Succès : Mot de passe Firebase mis à jour !');
+            } catch (err) {
+                const code = (err && err.code) || '';
+                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+                    alert('Mot de passe actuel incorrect !');
+                } else if (code === 'auth/weak-password') {
+                    alert('Le nouveau mot de passe est trop faible (minimum 6 caractères).');
+                } else {
+                    alert('Erreur lors de la mise à jour : ' + (err.message || err));
+                }
+            }
         }
 
         document.getElementById('loginBtn').addEventListener('click', handleLogin);
+        document.getElementById('emailInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('passInput').focus();
+        });
         document.getElementById('passInput').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') handleLogin();
         });
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            sessionStorage.removeItem(AUTH_KEY);
-            checkAuth();
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            stopFirestoreListeners();
+            localStorage.removeItem('proc2s_candidatures');
+            localStorage.removeItem('proc2s_devis');
+            localStorage.removeItem('proc2s_messages');
+            localStorage.removeItem('proc2s_analytics_cache');
+            if (fbAuth) {
+                try { await fbAuth.signOut(); } catch(e) {}
+            } else {
+                setAuthView(null);
+            }
         });
 
         // ==========================================
