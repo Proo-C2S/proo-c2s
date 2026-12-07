@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -54,11 +54,18 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             background-color: var(--gray-bg);
             color: var(--text-main);
             min-height: 100vh;
+            max-width: 100%;
+            overflow-x: hidden;
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
         }
@@ -75,6 +82,7 @@
             justify-content: center;
             z-index: 999999;
             padding: 20px;
+            overflow-y: auto;
         }
 
         .login-card {
@@ -84,6 +92,7 @@
             width: 100%;
             max-width: 440px;
             padding: 44px 36px;
+            margin: auto;
             box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2);
             text-align: center;
             position: relative;
@@ -236,6 +245,7 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .dash-logo-badge {
@@ -251,6 +261,12 @@
             gap: 8px;
             border: 1px solid rgba(16, 185, 129, 0.3);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .dash-title-group {
+            min-width: 0;
         }
 
         .dash-title-group h1 {
@@ -974,19 +990,24 @@
         .mobile-cards-wrap {
             display: none;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
+            width: 100%;
+            max-width: 100%;
         }
 
         .mobile-card-item {
             background: #ffffff;
             border: 1.5px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 18px;
+            padding: 15px;
             box-shadow: var(--shadow-subtle);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 11px;
             transition: var(--transition);
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
         }
 
         .mobile-card-item:hover {
@@ -997,35 +1018,93 @@
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px 10px;
         }
 
         .mobile-card-user {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
+            min-width: 0;
+            flex: 1 1 200px;
+        }
+
+        .mobile-card-user-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mobile-card-user-text strong {
+            font-size: 15px;
+            color: #0f172a;
+            display: block;
+            line-height: 1.3;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .mobile-card-user .user-avatar-mini {
-            width: 44px;
-            height: 44px;
-            font-size: 15px;
+            width: 42px;
+            height: 42px;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
         .mobile-card-meta {
+            display: block;
             font-size: 11.5px;
             color: var(--text-muted);
             margin-top: 2px;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .mobile-card-header .pill-badge {
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.3;
+            max-width: 100%;
+            align-self: flex-start;
         }
 
         .mobile-card-details {
             background: #f8fafc;
             border: 1px solid #f1f5f9;
             border-radius: 10px;
-            padding: 10px 14px;
+            padding: 10px 12px;
             font-size: 13px;
             color: #334155;
             line-height: 1.5;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .mobile-card-details a {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .mobile-cv-btn {
+            width: 100%;
+            max-width: 100%;
+            justify-content: center;
+            padding: 11px 12px;
+            min-height: 44px;
+            overflow: hidden;
+        }
+
+        .mobile-cv-btn i {
+            flex-shrink: 0;
+        }
+
+        .mobile-cv-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .mobile-card-actions-grid {
@@ -1102,6 +1181,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             padding: 18px 24px;
             border-bottom: 1px solid var(--border);
             background: #f8fafc;
@@ -1112,9 +1192,34 @@
             z-index: 10;
         }
 
+        .cv-modal-header-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .cv-modal-header-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .cv-modal-header-text h3 {
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .cv-modal-header-text span {
+            display: block;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
         .cv-modal-close {
             width: 40px;
             height: 40px;
+            flex-shrink: 0;
             border-radius: 10px;
             background: #e2e8f0;
             border: none;
@@ -1164,7 +1269,46 @@
             font-size: 13.5px;
             font-weight: 700;
             color: var(--dark);
-            word-break: break-all;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .cv-actions-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .cv-actions-header h4 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .cv-actions-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cv-pdf-preview-wrap {
+            position: relative;
+            width: 100%;
+            height: 560px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #525659;
+        }
+
+        .cv-mobile-pdf-hint {
+            display: none;
         }
 
         .cv-btn-action {
@@ -1266,12 +1410,87 @@
         }
 
         @media (max-width: 768px) {
-            header.dash-header {
-                padding: 12px 16px;
+            #loginGate {
+                padding: 14px;
             }
 
-            .dash-title-group h1 span.dash-subtitle {
+            .login-card {
+                padding: 28px 20px;
+                border-radius: 20px;
+            }
+
+            .login-logo {
+                width: 60px;
+                height: 60px;
+                border-radius: 18px;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .login-card h2 {
+                font-size: 20px;
+            }
+
+            .login-card p {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+
+            .login-input,
+            .login-input.login-email,
+            .login-input.login-pass {
+                font-size: 16px;
+                padding: 13px 14px;
+            }
+
+            header.dash-header {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+
+            .dash-brand {
+                gap: 10px;
+                min-width: 0;
+                flex: 1;
+            }
+
+            .dash-logo-badge {
+                padding: 7px 10px;
+                font-size: 13px;
+                border-radius: 10px;
+                gap: 6px;
+            }
+
+            .dash-title-group h1 {
+                font-size: 14px;
+                line-height: 1.2;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+
+            .dash-title-group .dash-subtitle {
                 display: none;
+            }
+
+            .badge-status-cloud {
+                font-size: 10px;
+                padding: 2px 7px;
+            }
+
+            .dash-actions {
+                gap: 6px;
+                flex-shrink: 0;
+            }
+
+            .btn-header-link,
+            .btn-header-action,
+            .btn-header-logout {
+                width: 38px;
+                height: 38px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 10px;
+                font-size: 14px;
             }
 
             .btn-header-link span,
@@ -1281,48 +1500,126 @@
             }
 
             .dash-container {
-                padding: 16px 12px 60px;
+                padding: 14px 12px 48px;
             }
 
             .kpi-grid {
-                grid-template-columns: 1fr;
-                gap: 12px;
-                margin-bottom: 18px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 14px;
             }
 
             .kpi-card {
-                padding: 16px 18px;
+                padding: 12px 13px;
+                gap: 8px;
+                border-radius: 14px;
+            }
+
+            .kpi-icon-wrap {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                font-size: 15px;
+            }
+
+            .kpi-pill {
+                font-size: 9.5px;
+                padding: 3px 7px;
+                letter-spacing: 0.3px;
+            }
+
+            .kpi-label {
+                font-size: 10.5px;
+                letter-spacing: 0.2px;
+                line-height: 1.25;
+            }
+
+            .kpi-value {
+                font-size: 22px;
+            }
+
+            .kpi-footer {
+                font-size: 10.5px;
+                padding-top: 7px;
+                line-height: 1.3;
+                flex-wrap: wrap;
+            }
+
+            .live-banner-hub {
+                padding: 12px 14px;
+                gap: 10px;
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: 14px;
+            }
+
+            .live-banner-left {
+                align-items: flex-start;
+                min-width: 0;
+            }
+
+            .live-banner-text {
+                font-size: 12.5px;
+                line-height: 1.4;
+                overflow-wrap: break-word;
+            }
+
+            .live-banner-right,
+            .btn-live-banner-action {
+                width: 100%;
+                justify-content: center;
+                min-height: 40px;
             }
 
             .toolbar-wrapper {
                 flex-direction: column;
                 align-items: stretch;
                 padding: 12px;
+                gap: 10px;
+                border-radius: 16px;
+                margin-bottom: 16px;
             }
 
             .tabs-group {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
                 width: 100%;
-                justify-content: flex-start;
+                overflow: visible;
+                padding-bottom: 0;
             }
 
             .tab-btn {
-                padding: 8px 14px;
+                width: 100%;
+                justify-content: center;
+                padding: 9px 10px;
                 font-size: 12.5px;
+                min-height: 42px;
+                min-width: 0;
+                gap: 6px;
             }
 
             .tools-group {
                 width: 100%;
                 flex-direction: column;
                 align-items: stretch;
+                gap: 8px;
+            }
+
+            .search-box {
+                width: 100%;
             }
 
             .search-box input {
                 width: 100% !important;
+                font-size: 16px;
+                padding: 11px 14px 11px 38px;
             }
 
             .btn-export-csv {
                 justify-content: center;
                 width: 100%;
+                min-height: 44px;
             }
 
             /* HIDE DESKTOP TABLE ON SMALL SCREENS, SHOW ADAPTIVE CARDS */
@@ -1334,17 +1631,110 @@
                 display: flex !important;
             }
 
+            .mobile-card-footer .status-select {
+                min-width: 0;
+                min-height: 44px;
+                font-size: 13.5px;
+            }
+
+            .mobile-card-footer .btn-delete-row {
+                min-width: 44px;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                background: #fff5f5;
+                border-color: #fee2e2;
+                color: #dc2626;
+            }
+
+            .cv-modal-overlay {
+                padding: 8px;
+            }
+
             .cv-modal-box, .analytics-modal-box {
-                max-height: 95vh;
+                max-height: 94vh;
                 border-radius: 16px;
             }
 
             .cv-modal-header {
-                padding: 14px 16px;
+                padding: 12px 14px;
+                border-top-left-radius: 16px;
+                border-top-right-radius: 16px;
+            }
+
+            .cv-modal-header-text h3 {
+                font-size: 15.5px !important;
             }
 
             .cv-modal-body {
-                padding: 16px;
+                padding: 14px;
+            }
+
+            .cv-info-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+
+            .cv-info-card {
+                padding: 10px 12px;
+            }
+
+            .cv-actions-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                width: 100%;
+                gap: 8px;
+            }
+
+            .cv-actions-bar .cv-btn-action {
+                justify-content: center;
+                min-height: 42px;
+                padding: 9px 10px;
+                font-size: 12.5px;
+            }
+
+            .cv-actions-bar .cv-btn-print {
+                grid-column: 1 / -1;
+            }
+
+            .cv-mobile-pdf-hint {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: #ecfdf5;
+                border: 1px solid #a7f3d0;
+                color: #065f46;
+                padding: 10px 12px;
+                border-radius: 10px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
+
+            .cv-pdf-preview-wrap {
+                height: 360px;
+                height: 50vh;
+                min-height: 260px;
+            }
+
+            .page-bar-row {
+                flex-wrap: wrap;
+                gap: 4px 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .dash-title-group .badge-status-cloud {
+                display: none;
+            }
+
+            .tab-btn {
+                font-size: 11.5px;
+                padding: 8px 6px;
             }
         }
     </style>
@@ -1359,7 +1749,7 @@
             <p>Accès sécurisé à la base de données des candidatures, simulateur RH et messages officiels de <strong>PRO C2S Maroc</strong>.</p>
             
             <div class="login-input-wrap">
-                <input type="email" id="emailInput" class="login-input login-email" placeholder="Email administrateur (ex: admin@proc2s.ma)" autofocus autocomplete="username">
+                <input type="email" id="emailInput" class="login-input login-email" placeholder="Email administrateur (ex: admin@proc2s.ma)" autocomplete="username">
             </div>
             <div class="login-input-wrap">
                 <input type="password" id="passInput" class="login-input login-pass" placeholder="Mot de passe" autocomplete="current-password">
@@ -1611,9 +2001,9 @@
     <div id="cvModalOverlay" class="cv-modal-overlay" style="display:none;" onclick="if(event.target===this) closeCvModal();">
         <div class="cv-modal-box">
             <div class="cv-modal-header">
-                <div style="display:flex;align-items:center;gap:12px;">
+                <div class="cv-modal-header-main">
                     <div id="cvModalAvatar" class="user-avatar-mini" style="width:44px;height:44px;font-size:16px;">CD</div>
-                    <div>
+                    <div class="cv-modal-header-text">
                         <h3 id="cvModalName" style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Nom Candidat</h3>
                         <span id="cvModalSub" style="font-size:12px;color:#64748b;">Réf & Informations</span>
                     </div>
@@ -1631,11 +2021,11 @@
     <div id="analyticsModalOverlay" class="cv-modal-overlay" style="display:none;" onclick="if(event.target===this) closeAnalyticsModal();">
         <div class="analytics-modal-box">
             <div class="cv-modal-header">
-                <div style="display:flex;align-items:center;gap:12px;">
+                <div class="cv-modal-header-main">
                     <div class="kpi-icon-wrap emerald" style="width:42px;height:42px;font-size:18px;">
                         <i class="fa-solid fa-chart-pie"></i>
                     </div>
-                    <div>
+                    <div class="cv-modal-header-text">
                         <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Trafic Web & Google Analytics</h3>
                         <span style="font-size:12px;color:#047857;font-weight:700;"><i class="fa-brands fa-google"></i> Tag GA4 : G-599077BZD9 • Connecté</span>
                     </div>
@@ -1900,10 +2290,12 @@
                 stopFirestoreListeners();
                 gate.style.display = 'flex';
                 app.style.display = 'none';
-                setTimeout(() => {
-                    const emailInput = document.getElementById('emailInput');
-                    if (emailInput) emailInput.focus();
-                }, 100);
+                if (window.innerWidth > 768) {
+                    setTimeout(() => {
+                        const emailInput = document.getElementById('emailInput');
+                        if (emailInput) emailInput.focus();
+                    }, 100);
+                }
             }
         }
 
@@ -2228,8 +2620,8 @@
                     <div class="mobile-card-header">
                         <div class="mobile-card-user">
                             <div class="user-avatar-mini">${escapeHtml(initials)}</div>
-                            <div>
-                                <strong style="font-size:15px;color:#0f172a;display:block;">${escapeHtml(c.name)}</strong>
+                            <div class="mobile-card-user-text">
+                                <strong>${escapeHtml(c.name)}</strong>
                                 <span class="mobile-card-meta">${escapeHtml(c.id)} • ${escapeHtml(c.date)}</span>
                             </div>
                         </div>
@@ -2237,7 +2629,8 @@
                     </div>
 
                     <div class="mobile-card-details">
-                        <div style="margin-bottom:6px;"><strong>Email:</strong> ${escapeHtml(c.email)}</div>
+                        <div style="margin-bottom:4px;"><strong>Tél:</strong> <a href="tel:${escapeHtml(c.phone)}">${escapeHtml(c.phone)}</a></div>
+                        <div style="margin-bottom:6px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a></div>
                         <div><strong>Notes:</strong> ${escapeHtml(c.notes || 'Aucune précision')}</div>
                     </div>
 
@@ -2250,10 +2643,10 @@
                         </a>
                     </div>
 
-                    <div style="margin-top:4px;">
-                        <button type="button" class="btn-cv-file" style="width:100%;max-width:none;justify-content:center;padding:10px;" onclick="openCvModal('${c.id}')">
+                    <div style="margin-top:2px;">
+                        <button type="button" class="btn-cv-file mobile-cv-btn" onclick="openCvModal('${c.id}')">
                             <i class="fa-solid fa-file-pdf" style="color:#ef4444;font-size:16px;"></i>
-                            <span>Ouvrir Fichier CV (${escapeHtml(c.fileName || 'Document')})</span>
+                            <span class="mobile-cv-label">Ouvrir CV (${escapeHtml(c.fileName || 'Document')})</span>
                         </button>
                     </div>
 
@@ -2359,8 +2752,8 @@
                     <div class="mobile-card-header">
                         <div class="mobile-card-user">
                             <div class="user-avatar-mini" style="background:#ede9fe;color:#7e22ce;">${escapeHtml(initials)}</div>
-                            <div>
-                                <strong style="font-size:15px;color:#0f172a;display:block;">${escapeHtml(d.name)}</strong>
+                            <div class="mobile-card-user-text">
+                                <strong>${escapeHtml(d.name)}</strong>
                                 <span class="mobile-card-meta">${escapeHtml(d.id)} • ${escapeHtml(d.date)}</span>
                             </div>
                         </div>
@@ -2368,7 +2761,8 @@
                     </div>
 
                     <div class="mobile-card-details">
-                        <div style="margin-bottom:4px;"><strong>Email:</strong> ${escapeHtml(d.email)}</div>
+                        <div style="margin-bottom:4px;"><strong>Tél:</strong> <a href="tel:${escapeHtml(d.phone)}">${escapeHtml(d.phone)}</a></div>
+                        <div style="margin-bottom:4px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(d.email)}">${escapeHtml(d.email)}</a></div>
                         ${d.effectif ? `<div style="margin-bottom:4px;"><strong>Effectif estimé:</strong> ${escapeHtml(d.effectif)}</div>` : ''}
                         <div><strong>Besoin:</strong> ${escapeHtml(d.message)}</div>
                     </div>
@@ -2487,8 +2881,8 @@
                         <div class="mobile-card-header">
                             <div class="mobile-card-user">
                                 <div class="user-avatar-mini" style="background:#fef3c7;color:#d97706;">${escapeHtml(initials)}</div>
-                                <div>
-                                    <strong style="font-size:15px;color:#0f172a;display:block;">${escapeHtml(m.name)}</strong>
+                                <div class="mobile-card-user-text">
+                                    <strong>${escapeHtml(m.name)}</strong>
                                     <span class="mobile-card-meta">${escapeHtml(m.company || 'Contact Direct')} • ${escapeHtml(m.date)}</span>
                                 </div>
                             </div>
@@ -2496,7 +2890,8 @@
                         </div>
 
                         <div class="mobile-card-details">
-                            <div style="margin-bottom:4px;"><strong>Email:</strong> ${escapeHtml(m.email)}</div>
+                            <div style="margin-bottom:4px;"><strong>Tél:</strong> <a href="tel:${escapeHtml(m.phone)}">${escapeHtml(m.phone)}</a></div>
+                            <div style="margin-bottom:4px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(m.email)}">${escapeHtml(m.email)}</a></div>
                             <div><strong>Message:</strong> ${escapeHtml(m.message)}</div>
                         </div>
 
@@ -2976,18 +3371,18 @@
 
                 html += `
                     <div style="margin-bottom:18px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-                            <h4 style="margin:0;font-size:15px;font-weight:800;color:#0f172a;">
+                        <div class="cv-actions-header">
+                            <h4>
                                 <i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> Aperçu du CV : ${escapeHtml(c.fileName)}
                             </h4>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <div class="cv-actions-bar">
                                 <a href="${blobUrl}" target="_blank" rel="noopener noreferrer" class="cv-btn-action secondary" title="Ouvrir dans un nouvel onglet">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir séparément
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir
                                 </a>
                                 <a href="${blobUrl}" download="${escapeHtml(c.fileName || 'CV.pdf')}" class="cv-btn-action primary">
                                     <i class="fa-solid fa-download"></i> Télécharger
                                 </a>
-                                <button type="button" class="cv-btn-action secondary" onclick="printPdfDocument('${c.id}')">
+                                <button type="button" class="cv-btn-action secondary cv-btn-print" onclick="printPdfDocument('${c.id}')">
                                     <i class="fa-solid fa-print"></i> Imprimer
                                 </button>
                             </div>
@@ -3001,17 +3396,21 @@
                         : blobUrl;
 
                     html += `
-                        <div style="position:relative;width:100%;height:560px;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#525659;">
+                        <div class="cv-mobile-pdf-hint">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Sur mobile, appuyez sur <strong>Ouvrir</strong> ou <strong>Télécharger</strong> ci-dessus si l'aperçu PDF ne s'affiche pas directement.</span>
+                        </div>
+                        <div class="cv-pdf-preview-wrap">
                             <object data="${viewerSrc}" type="application/pdf" width="100%" height="100%" style="border:none;display:block;">
                                 <embed src="${viewerSrc}" type="application/pdf" width="100%" height="100%">
                                 <iframe id="pdfFrame_${c.id}" src="${viewerSrc}" style="width:100%;height:100%;border:none;">
-                                    <div style="padding:40px;text-align:center;color:#ffffff;background:#1e293b;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                                    <div style="padding:32px 20px;text-align:center;color:#ffffff;background:#1e293b;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
                                         <i class="fa-solid fa-file-pdf" style="font-size:48px;color:#ef4444;margin-bottom:16px;"></i>
                                         <h4 style="margin:0 0 8px 0;font-size:16px;color:#ffffff;">Aperçu direct du document</h4>
                                         <p style="font-size:13px;color:#94a3b8;margin-bottom:18px;">Cliquez sur l'un des boutons pour consulter ou télécharger ce CV :</p>
-                                        <div style="display:flex;gap:10px;justify-content:center;">
+                                        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
                                             <a href="${blobUrl}" target="_blank" rel="noopener noreferrer" class="cv-btn-action primary">
-                                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir séparément
+                                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir
                                             </a>
                                             <a href="${blobUrl}" download="${escapeHtml(c.fileName || 'CV.pdf')}" class="cv-btn-action secondary">
                                                 <i class="fa-solid fa-download"></i> Télécharger le CV
@@ -3043,21 +3442,21 @@
                 html += '</div>';
             } else {
                 html += `
-                    <div style="background:#fef2f2;border:1.5px dashed #fca5a5;border-radius:12px;padding:24px;margin-bottom:18px;">
-                        <div style="display:flex;align-items:flex-start;gap:14px;">
-                            <i class="fa-solid fa-file-circle-question" style="font-size:32px;color:#dc2626;"></i>
-                            <div>
-                                <h4 style="margin:0 0 6px;font-size:15px;color:#991b1b;">Fichier "${escapeHtml(c.fileName)}" en attente de synchronisation locale</h4>
-                                <span style="font-size:12.5px;color:#7f1d1d;">Cette candidature est bien enregistrée en base. Vous pouvez soit demander le CV sur WhatsApp, soit charger le fichier depuis votre PC.</span>
+                    <div style="background:#fef2f2;border:1.5px dashed #fca5a5;border-radius:12px;padding:18px;margin-bottom:18px;">
+                        <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                            <i class="fa-solid fa-file-circle-question" style="font-size:28px;color:#dc2626;flex-shrink:0;"></i>
+                            <div style="min-width:0;flex:1 1 200px;">
+                                <h4 style="margin:0 0 6px;font-size:14.5px;color:#991b1b;overflow-wrap:anywhere;">Fichier "${escapeHtml(c.fileName)}" en attente de synchronisation locale</h4>
+                                <span style="font-size:12.5px;color:#7f1d1d;">Cette candidature est bien enregistrée en base. Vous pouvez soit demander le CV sur WhatsApp, soit charger le fichier depuis votre appareil.</span>
                             </div>
                         </div>
 
                         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-                            <button type="button" class="cv-btn-action primary" onclick="document.getElementById('attachCvInput').click()">
-                                <i class="fa-solid fa-folder-open"></i> Charger le fichier depuis ce PC
+                            <button type="button" class="cv-btn-action primary" style="flex:1 1 180px;justify-content:center;" onclick="document.getElementById('attachCvInput').click()">
+                                <i class="fa-solid fa-folder-open"></i> Charger un fichier
                             </button>
                             <input type="file" id="attachCvInput" style="display:none;" accept=".pdf,.doc,.docx" onchange="attachCvFile('${c.id}', this)">
-                            <a href="https://wa.me/${cleanWa}?text=Bonjour%20${encodeURIComponent(c.name)},%20l'équipe%20RH%20de%20PRO%20C2S%20a%20bien%20reçu%20votre%20candidature.%20Merci%20de%20nous%20transmettre%20votre%20CV%20complet%20en%20PDF." target="_blank" class="cv-btn-action whatsapp">
+                            <a href="https://wa.me/${cleanWa}?text=Bonjour%20${encodeURIComponent(c.name)},%20l'équipe%20RH%20de%20PRO%20C2S%20a%20bien%20reçu%20votre%20candidature.%20Merci%20de%20nous%20transmettre%20votre%20CV%20complet%20en%20PDF." target="_blank" class="cv-btn-action whatsapp" style="flex:1 1 180px;justify-content:center;">
                                 <i class="fa-brands fa-whatsapp"></i> Demander sur WhatsApp
                             </a>
                         </div>
